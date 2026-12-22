@@ -1,0 +1,29 @@
+name: Toolkit regression
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify and extract source archive
+        run: |
+          echo 'b89c48d1f8fd31b6e88de58c857b8cbc6ae1e7ee7fe2ac8870bf927151a60f7c  BOOK110_OEL_CLASSICAL_ML_TOOLKIT_v1.0.0_RC.zip' | sha256sum -c -
+          unzip -q BOOK110_OEL_CLASSICAL_ML_TOOLKIT_v1.0.0_RC.zip -d source
+          cd source
+          sha256sum -c SHA256SUMS.txt
+      - run: python -m pip install -r requirements.txt
+        working-directory: source/toolkit
+      - run: python -m unittest -v
+        working-directory: source/toolkit
